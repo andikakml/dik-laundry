@@ -11,18 +11,23 @@ class Setting extends Model
 {
     private const CACHE_KEY = 'app_settings_map';
 
+    /** @var array<string, string|null>|null */
+    private static ?array $memoryCache = null;
+
     public static function getValue(string $key, mixed $default = null): mixed
     {
-        try {
-            $settings = Cache::remember(self::CACHE_KEY, now()->addHours(6), function (): array {
-                return static::query()->pluck('value', 'key')->all();
-            });
-        } catch (\Throwable) {
-            return $default;
+        if (self::$memoryCache === null) {
+            try {
+                self::$memoryCache = Cache::remember(self::CACHE_KEY, now()->addHours(6), function (): array {
+                    return static::query()->pluck('value', 'key')->all();
+                });
+            } catch (\Throwable) {
+                return $default;
+            }
         }
 
-        return array_key_exists($key, $settings) && $settings[$key] !== null
-            ? $settings[$key]
+        return array_key_exists($key, self::$memoryCache) && self::$memoryCache[$key] !== null
+            ? self::$memoryCache[$key]
             : $default;
     }
 
@@ -43,6 +48,7 @@ class Setting extends Model
 
     public static function clearCache(): void
     {
+        self::$memoryCache = null;
         Cache::forget(self::CACHE_KEY);
     }
 }

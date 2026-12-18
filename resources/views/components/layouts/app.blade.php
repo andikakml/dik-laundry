@@ -455,6 +455,22 @@
                 progressBar.style.opacity = '0';
                 progressBar.style.width = '0%';
             });
+
+            // Lightweight sidebar link prefetch on hover/touchstart for snappier navigation
+            const prefetched = new Set();
+            function prefetchLink(link) {
+                const href = link?.getAttribute('href');
+                if (!href || prefetched.has(href) || !href.startsWith(window.location.origin)) return;
+                prefetched.add(href);
+                const el = document.createElement('link');
+                el.rel = 'prefetch';
+                el.href = href;
+                document.head.appendChild(el);
+            }
+            document.querySelectorAll('#app-sidebar nav a[href]').forEach((link) => {
+                link.addEventListener('pointerenter', () => prefetchLink(link), { passive: true });
+                link.addEventListener('touchstart', () => prefetchLink(link), { passive: true });
+            });
         })();
     </script>
 </body>

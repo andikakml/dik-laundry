@@ -83,27 +83,21 @@ class OperationalDashboardService
         $reminderDays = $this->getReminderDaysThreshold();
         $overdueOrders = $this->getOverduePickupOrders();
 
-        $todayOrdersCount = Order::query()
-            ->whereBetween('received_at', [$todayStart, $todayEnd])
-            ->count();
+        $counts = $this->getOrderSummaryCounts($todayStart, $todayEnd);
 
-        $inProcessCount = Order::query()
-            ->whereIn('current_status_key', [StatusStepKey::Received, StatusStepKey::Process])
-            ->count();
-
-        $readyForPickupCount = Order::query()
-            ->where('current_status_key', StatusStepKey::ReadyForPickup)
-            ->count();
-
-        $unpaidOrdersCount = Order::query()
-            ->whereIn('payment_status', [PaymentStatus::Unpaid, PaymentStatus::Partial])
-            ->count();
-
-        $todayPayments = OrderPayment::query()
+        // Single query for 7-day payments; derive today's payments & method summary in PHP
+        $chartStart = $now->subDays(6)->startOfDay();
+        $weekPayments = OrderPayment::query()
             ->valid()
-            ->whereBetween('paid_at', [$todayStart, $todayEnd])
-            ->get(['amount', 'payment_method']);
+            ->whereBetween('paid_at', [$chartStart, $todayEnd])
+            ->get(['amount', 'payment_method', 'paid_at']);
 
+        $todayKey = $now->format('Y-m-d');
+        $groupedByDate = $weekPayments->groupBy(
+            fn (OrderPayment $p): string => $p->paid_at->timezone('Asia/Jakarta')->format('Y-m-d')
+        );
+
+        $todayPayments = $groupedByDate->get($todayKey, collect());
         $todayIncome = round((float) $todayPayments->sum('amount'), 2);
 
         $paymentMethodSummary = collect(PaymentMethod::cases())->map(function (PaymentMethod $method) use ($todayPayments): array {
@@ -116,17 +110,6 @@ class OperationalDashboardService
                 'total' => round((float) $filtered->sum('amount'), 2),
             ];
         });
-
-        // 7-day daily income chart (Asia/Jakarta)
-        $chartStart = $now->subDays(6)->startOfDay();
-        $weekPayments = OrderPayment::query()
-            ->valid()
-            ->whereBetween('paid_at', [$chartStart, $todayEnd])
-            ->get(['amount', 'paid_at']);
-
-        $groupedByDate = $weekPayments->groupBy(
-            fn (OrderPayment $p): string => $p->paid_at->timezone('Asia/Jakarta')->format('Y-m-d')
-        );
 
         $dailyIncomeChart = collect();
         for ($i = 6; $i >= 0; $i--) {
@@ -162,12 +145,12 @@ class OperationalDashboardService
             'isAdminView' => true,
             'reminderDays' => $reminderDays,
             'stats' => [
-                'today_orders' => $todayOrdersCount,
-                'in_process' => $inProcessCount,
-                'ready_for_pickup' => $readyForPickupCount,
+                'today_orders' => $counts['today_orders'],
+                'in_process' => $counts['in_process'],
+                'ready_for_pickup' => $counts['ready_for_pickup'],
                 'overdue_pickup' => $overdueOrders->count(),
                 'today_income' => $todayIncome,
-                'unpaid_orders' => $unpaidOrdersCount,
+                'unpaid_orders' => $counts['unpaid_orders'],
             ],
             'overdueOrders' => $overdueOrders,
             'paymentMethodSummary' => $paymentMethodSummary,
@@ -192,21 +175,7 @@ class OperationalDashboardService
         $reminderDays = $this->getReminderDaysThreshold();
         $overdueOrders = $this->getOverduePickupOrders();
 
-        $todayOrdersCount = Order::query()
-            ->whereBetween('received_at', [$todayStart, $todayEnd])
-            ->count();
-
-        $inProcessCount = Order::query()
-            ->whereIn('current_status_key', [StatusStepKey::Received, StatusStepKey::Process])
-            ->count();
-
-        $readyForPickupCount = Order::query()
-            ->where('current_status_key', StatusStepKey::ReadyForPickup)
-            ->count();
-
-        $unpaidOrdersCount = Order::query()
-            ->whereIn('payment_status', [PaymentStatus::Unpaid, PaymentStatus::Partial])
-            ->count();
+        $counts = $this->getOrderSummaryCounts($todayStart, $todayEnd);
 
         $activeQueueOrders = Order::query()
             ->with(['customer:id,name,phone', 'service.statusSteps'])
@@ -231,35 +200,64 @@ class OperationalDashboardService
                 ];
             });
 
-        $myTodayPayments = OrderPayment::query()
+        $allMyTodayPayments = OrderPayment::query()
             ->valid()
             ->with('order.customer:id,name')
             ->where('received_by', $staff->id)
             ->whereBetween('paid_at', [$todayStart, $todayEnd])
             ->orderByDesc('paid_at')
-            ->limit(6)
             ->get();
 
-        $myTodayIncome = round((float) OrderPayment::query()
-            ->valid()
-            ->where('received_by', $staff->id)
-            ->whereBetween('paid_at', [$todayStart, $todayEnd])
-            ->sum('amount'), 2);
+        $myTodayIncome = round((float) $allMyTodayPayments->sum('amount'), 2);
+        $myTodayPayments = $allMyTodayPayments->take(6);
 
         return [
             'isAdminView' => false,
             'reminderDays' => $reminderDays,
             'stats' => [
-                'today_orders' => $todayOrdersCount,
-                'in_process' => $inProcessCount,
-                'ready_for_pickup' => $readyForPickupCount,
+                'today_orders' => $counts['today_orders'],
+                'in_process' => $counts['in_process'],
+                'ready_for_pickup' => $counts['ready_for_pickup'],
                 'overdue_pickup' => $overdueOrders->count(),
-                'unpaid_orders' => $unpaidOrdersCount,
+                'unpaid_orders' => $counts['unpaid_orders'],
                 'my_today_income' => $myTodayIncome,
             ],
             'overdueOrders' => $overdueOrders,
             'activeQueueOrders' => $activeQueueOrders,
             'myTodayPayments' => $myTodayPayments,
+        ];
+    }
+
+    /**
+     * Single aggregate query to fetch all 4 order counters at once (reduces serverless DB latency).
+     *
+     * @return array{today_orders: int, in_process: int, ready_for_pickup: int, unpaid_orders: int}
+     */
+    private function getOrderSummaryCounts(CarbonImmutable $todayStart, CarbonImmutable $todayEnd): array
+    {
+        $row = Order::query()
+            ->selectRaw(
+                'SUM(CASE WHEN received_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as today_orders, '.
+                'SUM(CASE WHEN current_status_key IN (?, ?) THEN 1 ELSE 0 END) as in_process, '.
+                'SUM(CASE WHEN current_status_key = ? THEN 1 ELSE 0 END) as ready_for_pickup, '.
+                'SUM(CASE WHEN payment_status IN (?, ?) THEN 1 ELSE 0 END) as unpaid_orders',
+                [
+                    $todayStart->toDateTimeString(),
+                    $todayEnd->toDateTimeString(),
+                    StatusStepKey::Received->value,
+                    StatusStepKey::Process->value,
+                    StatusStepKey::ReadyForPickup->value,
+                    PaymentStatus::Unpaid->value,
+                    PaymentStatus::Partial->value,
+                ],
+            )
+            ->first();
+
+        return [
+            'today_orders' => (int) ($row?->today_orders ?? 0),
+            'in_process' => (int) ($row?->in_process ?? 0),
+            'ready_for_pickup' => (int) ($row?->ready_for_pickup ?? 0),
+            'unpaid_orders' => (int) ($row?->unpaid_orders ?? 0),
         ];
     }
 }
