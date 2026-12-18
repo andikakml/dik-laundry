@@ -25,7 +25,7 @@ Designed for real daily laundry shop operations—combining fast order intake, c
 
 | Role | Email | Password | Scope |
 |---|---|---|---|
-| **Admin** | `admin@diklaundry.local` | `password123` | Management, analytics, financial reports, services & pricing, staff, settings, void/approvals |
+| **Admin** | `xxx` | `xxx` | Management, analytics, financial reports, services & pricing, staff, settings, void/approvals |
 | **Staff** | `staff@diklaundry.local` | `password123` | Daily cashier & production operations, new orders, customer intake, status updates, WhatsApp receipts |
 
 ---
