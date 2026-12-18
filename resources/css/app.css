@@ -311,6 +311,12 @@
     border-radius: 9999px;
 }
 
+.turbo-progress-bar {
+    height: 2.5px;
+    background: linear-gradient(90deg, #0e2631 0%, #4b7b99 60%, #98b8d1 100%);
+    z-index: 9999;
+}
+
 ::-webkit-scrollbar-thumb:hover {
     background: rgba(14, 38, 49, 0.45);
 }

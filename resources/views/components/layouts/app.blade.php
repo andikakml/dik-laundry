@@ -131,12 +131,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="turbo-prefetch" content="true">
     <title>{{ $title }} — {{ $businessName }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=2">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-[#e6eef4] text-[#0e2631] antialiased">
-    <div id="top-progress-bar" aria-hidden="true"></div>
     <div class="flex min-h-screen">
         {{-- Mobile Sidebar Backdrop --}}
         <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-[#0e2631]/35 backdrop-blur-xs lg:hidden" aria-hidden="true"></div>
@@ -194,7 +194,7 @@
                         <p class="truncate text-xs font-semibold text-[#0e2631]">{{ $user->name }}</p>
                         <p class="truncate text-[11px] text-[#5b7482]">{{ $user->role->label() }}</p>
                     </div>
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}" data-turbo="false">
                         @csrf
                         <button type="submit"
                                 title="Keluar"
@@ -327,151 +327,5 @@
             </div>
         </div>
     </div>
-
-    <script>
-        (function () {
-            const sidebar = document.getElementById('app-sidebar');
-            const backdrop = document.getElementById('sidebar-backdrop');
-            const openBtn = document.getElementById('sidebar-open');
-            const closeBtn = document.getElementById('sidebar-close');
-
-            function openSidebar() {
-                sidebar?.classList.remove('-translate-x-full');
-                backdrop?.classList.remove('hidden');
-            }
-
-            function closeSidebar() {
-                sidebar?.classList.add('-translate-x-full');
-                backdrop?.classList.add('hidden');
-            }
-
-            openBtn?.addEventListener('click', openSidebar);
-            closeBtn?.addEventListener('click', closeSidebar);
-            backdrop?.addEventListener('click', closeSidebar);
-
-            document.querySelectorAll('.app-toast').forEach((toast) => {
-                const dismiss = () => {
-                    toast.style.transition = 'opacity 160ms ease, transform 160ms ease';
-                    toast.style.opacity = '0';
-                    toast.style.transform = 'translateY(-6px)';
-                    setTimeout(() => toast.remove(), 170);
-                };
-
-                toast.querySelector('.toast-dismiss')?.addEventListener('click', dismiss);
-                let timer = setTimeout(dismiss, 2500);
-                toast.addEventListener('mouseenter', () => clearTimeout(timer));
-                toast.addEventListener('mouseleave', () => {
-                    timer = setTimeout(dismiss, 1000);
-                });
-            });
-
-            const modal = document.getElementById('app-confirm-modal');
-            const modalBackdrop = document.getElementById('confirm-modal-backdrop');
-            const modalTitle = document.getElementById('confirm-modal-title');
-            const modalMessage = document.getElementById('confirm-modal-message');
-            const modalIconWrap = document.getElementById('confirm-modal-icon-wrap');
-            const modalCancel = document.getElementById('confirm-modal-cancel');
-            const modalOk = document.getElementById('confirm-modal-ok');
-
-            let pendingForm = null;
-
-            function closeConfirmModal() {
-                modal?.classList.add('hidden');
-                modal?.classList.remove('flex');
-                pendingForm = null;
-            }
-
-            function openConfirmModal(form) {
-                pendingForm = form;
-                const title = form.dataset.confirmTitle || 'Konfirmasi';
-                const message = form.dataset.confirmMessage || 'Apakah Anda yakin ingin melanjutkan?';
-                const okLabel = form.dataset.confirmButton || 'Ya, Lanjutkan';
-                const variant = form.dataset.confirmVariant || 'emerald';
-
-                modalTitle.textContent = title;
-                modalMessage.textContent = message;
-                modalOk.textContent = okLabel;
-
-                if (variant === 'rose') {
-                    modalIconWrap.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-700';
-                    modalOk.className = 'btn-danger px-4 py-2';
-                } else if (variant === 'amber') {
-                    modalIconWrap.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700';
-                    modalOk.className = 'btn-amber px-4 py-2';
-                } else {
-                    modalIconWrap.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e7f0f7] text-[#0e2631]';
-                    modalOk.className = 'btn-primary px-4 py-2';
-                }
-
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-                modalOk.focus();
-            }
-
-            document.addEventListener('submit', (event) => {
-                const form = event.target;
-                if (!(form instanceof HTMLFormElement)) return;
-                if (!form.dataset.confirmMessage) return;
-                if (form.dataset.confirmed === 'true') return;
-
-                event.preventDefault();
-                openConfirmModal(form);
-            });
-
-            modalCancel?.addEventListener('click', closeConfirmModal);
-            modalBackdrop?.addEventListener('click', closeConfirmModal);
-            modalOk?.addEventListener('click', () => {
-                if (!pendingForm) return;
-                const targetForm = pendingForm;
-                targetForm.dataset.confirmed = 'true';
-                closeConfirmModal();
-                targetForm.submit();
-            });
-
-            document.addEventListener('keydown', (event) => {
-                if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
-                    closeConfirmModal();
-                }
-            });
-
-            // Sleek top navigation progress bar
-            const progressBar = document.getElementById('top-progress-bar');
-            function startProgress() {
-                if (!progressBar) return;
-                progressBar.style.opacity = '1';
-                progressBar.style.width = '72%';
-            }
-            document.addEventListener('click', (event) => {
-                const link = event.target.closest('a[href]');
-                if (!link) return;
-                if (link.target === '_blank' || link.hasAttribute('download')) return;
-                const href = link.getAttribute('href') || '';
-                if (href.startsWith('#') || href.startsWith('javascript:')) return;
-                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                startProgress();
-            });
-            window.addEventListener('pageshow', () => {
-                if (!progressBar) return;
-                progressBar.style.opacity = '0';
-                progressBar.style.width = '0%';
-            });
-
-            // Lightweight sidebar link prefetch on hover/touchstart for snappier navigation
-            const prefetched = new Set();
-            function prefetchLink(link) {
-                const href = link?.getAttribute('href');
-                if (!href || prefetched.has(href) || !href.startsWith(window.location.origin)) return;
-                prefetched.add(href);
-                const el = document.createElement('link');
-                el.rel = 'prefetch';
-                el.href = href;
-                document.head.appendChild(el);
-            }
-            document.querySelectorAll('#app-sidebar nav a[href]').forEach((link) => {
-                link.addEventListener('pointerenter', () => prefetchLink(link), { passive: true });
-                link.addEventListener('touchstart', () => prefetchLink(link), { passive: true });
-            });
-        })();
-    </script>
 </body>
 </html>

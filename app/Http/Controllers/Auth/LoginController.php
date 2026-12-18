@@ -18,6 +18,13 @@ class LoginController extends Controller
         private readonly ActivityLogService $activityLogService,
     ) {}
 
+    public function home(): RedirectResponse
+    {
+        return Auth::check()
+            ? redirect()->route('dashboard')
+            : redirect()->route('login');
+    }
+
     public function create(): View
     {
         return view('auth.login');

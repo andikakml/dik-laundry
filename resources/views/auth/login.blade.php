@@ -5,7 +5,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('login.store') }}" class="space-y-4">
+    <form method="POST" action="{{ route('login.store') }}" data-turbo="false" class="space-y-4">
         @csrf
 
         <div>

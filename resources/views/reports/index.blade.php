@@ -1,6 +1,6 @@
 <x-layouts.app title="Laporan Keuangan" subtitle="{{ $range['label'] }}">
     <x-slot:headerActions>
-        <a href="{{ route('reports.export-csv', request()->query()) }}" class="btn-secondary">
+        <a href="{{ route('reports.export-csv', request()->query()) }}" data-turbo="false" class="btn-secondary">
             <x-icon name="download" class="w-3.5 h-3.5" />
             Export CSV Arus Kas
         </a>

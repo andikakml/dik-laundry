@@ -13,11 +13,7 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StaffController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return auth()->check()
-        ? redirect()->route('dashboard')
-        : redirect()->route('login');
-});
+Route::get('/', [LoginController::class, 'home']);
 
 // Public Customer Tracking (No Login Required, Rate Limited)
 Route::get('/tracking/{token}', [PublicTrackingController::class, 'show'])
