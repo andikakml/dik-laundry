@@ -1,16 +1,27 @@
-# dik-Laundry
+<div align="center">
 
-**Modern Laundry Operations & POS Management System** built with **Laravel 13**, **Blade**, **Tailwind CSS v4**, **Hotwire Turbo**, **Supabase (PostgreSQL)**, and **Vercel**.
+# dik-laundry
 
-Designed for real daily laundry shop operations—combining fast order intake, customizable multi-step laundry workflows, public customer tracking, WhatsApp Click-to-Chat notifications, strict role separation, and accurate cashflow vs. receivables reporting.
+### Modern Laundry Operations & POS Management System
+
+[![Live Demo](https://img.shields.io/badge/LIVE%20DEMO-DIK--LAUNDRY.VERCEL.APP-0e2631?style=for-the-badge&logo=vercel&logoColor=white)](https://dik-laundry.vercel.app)
+[![Laravel](https://img.shields.io/badge/LARAVEL-13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
+[![PHP](https://img.shields.io/badge/PHP-8.5-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net)
+[![Tailwind CSS](https://img.shields.io/badge/TAILWIND%20CSS-V4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Supabase](https://img.shields.io/badge/SUPABASE-POSTGRESQL-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com)
+[![Hotwire Turbo](https://img.shields.io/badge/HOTWIRE-TURBO-FFE801?style=for-the-badge&logo=hotwire&logoColor=black)](https://turbo.hotwired.dev)
+
+<br />
+
+**[Experience it live → https://dik-laundry.vercel.app](https://dik-laundry.vercel.app)**
+
+</div>
 
 ---
 
-## Live Demo
+Designed for real daily laundry shop operations—combining fast order intake, customizable multi-step laundry workflows, public customer tracking, WhatsApp Click-to-Chat notifications, strict role separation, and accurate cashflow vs. receivables reporting.
 
-- **Production URL:** [https://dik-laundry.vercel.app](https://dik-laundry.vercel.app)
-
-### Demo Accounts
+## Demo Accounts
 
 | Role | Email | Password | Scope |
 |---|---|---|---|
