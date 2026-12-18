@@ -115,10 +115,6 @@
                         <dt class="text-xs text-slate-500">Tanggal Masuk</dt>
                         <dd class="text-xs font-medium text-slate-700 text-right tabular-nums">{{ $order->received_at->translatedFormat('d M Y, H:i') }} WIB</dd>
                     </div>
-                    <div class="flex items-center justify-between gap-4">
-                        <dt class="text-xs text-slate-500">Estimasi Selesai</dt>
-                        <dd class="text-xs font-medium text-slate-700 text-right tabular-nums">{{ $order->estimated_finish_at->translatedFormat('d M Y, H:i') }} WIB</dd>
-                    </div>
                 </dl>
             </div>
         </div>

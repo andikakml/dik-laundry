@@ -1,4 +1,4 @@
-<x-layouts.app title="Layanan" subtitle="Kelola jenis layanan, harga per kg, estimasi pengerjaan, dan tahapan proses">
+<x-layouts.app title="Layanan" subtitle="Kelola jenis layanan, harga per kg, dan tahapan proses">
     <x-slot:headerActions>
         <a href="{{ route('services.create') }}" class="btn-primary">
             <x-icon name="plus" class="w-4 h-4" />
@@ -29,10 +29,6 @@
                             </span>
                             <span class="text-xs font-medium text-slate-400">/ kg</span>
                         </div>
-                        <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
-                            <x-icon name="clock" class="w-3 h-3" />
-                            {{ $service->formatted_estimated_duration }}
-                        </span>
                     </div>
                 </div>
 

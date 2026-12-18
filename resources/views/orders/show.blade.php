@@ -263,16 +263,12 @@
                         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Layanan (Snapshot)</p>
                         <p class="mt-1 font-semibold text-slate-900">{{ $order->service_name_snapshot }}</p>
                         <p class="text-xs text-slate-500 tabular-nums">
-                            Rp{{ number_format((float) $order->price_per_kg_snapshot, 0, ',', '.') }}/kg &middot; Estimasi {{ $order->estimated_duration_hours_snapshot }} jam
+                            Rp{{ number_format((float) $order->price_per_kg_snapshot, 0, ',', '.') }}/kg
                         </p>
                     </div>
                     <div>
                         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tanggal Masuk</p>
                         <p class="mt-1 text-sm font-medium text-slate-800 tabular-nums">{{ $order->received_at->translatedFormat('d M Y, H:i') }} WIB</p>
-                    </div>
-                    <div>
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Estimasi Selesai</p>
-                        <p class="mt-1 text-sm font-medium text-slate-800 tabular-nums">{{ $order->estimated_finish_at->translatedFormat('d M Y, H:i') }} WIB</p>
                     </div>
                 </div>
 

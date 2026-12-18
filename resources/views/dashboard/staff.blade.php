@@ -168,7 +168,7 @@
                                 <td>
                                     <p class="text-xs font-semibold text-[#0e2631]">{{ $order->service_name_snapshot }}</p>
                                     <p class="text-[11px] text-[#5b7482] tabular-nums">
-                                        {{ $order->formatted_weight }} kg &middot; Est. {{ $order->estimated_finish_at->translatedFormat('d M, H:i') }}
+                                        {{ $order->formatted_weight }} kg
                                     </p>
                                 </td>
                                 <td>

@@ -21,7 +21,7 @@ class UpdateServiceRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:120'],
             'price_per_kg' => ['required', 'numeric', 'min:500', 'max:10000000'],
-            'estimated_duration_hours' => ['required', 'integer', 'min:1', 'max:720'],
+            'estimated_duration_hours' => ['nullable', 'integer', 'min:1', 'max:720'],
             'description' => ['nullable', 'string', 'max:500'],
             'is_active' => ['nullable', 'boolean'],
             'steps' => ['required', 'array', 'min:3'],

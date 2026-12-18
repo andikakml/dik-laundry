@@ -27,24 +27,13 @@
                 @error('name') <p class="mt-1 text-xs font-medium text-rose-600">{{ $message }}</p> @enderror
             </div>
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                    <label for="price_per_kg" class="form-label">Harga per Kg (Rp)</label>
-                    <input id="price_per_kg" name="price_per_kg" type="number" step="100" min="500"
-                           value="{{ old('price_per_kg', isset($service) ? (int) $service->price_per_kg : '') }}" required
-                           placeholder="7000"
-                           class="form-input mt-1.5 font-semibold tabular-nums">
-                    @error('price_per_kg') <p class="mt-1 text-xs font-medium text-rose-600">{{ $message }}</p> @enderror
-                </div>
-
-                <div>
-                    <label for="estimated_duration_hours" class="form-label">Estimasi (Jam)</label>
-                    <input id="estimated_duration_hours" name="estimated_duration_hours" type="number" min="1" max="720"
-                           value="{{ old('estimated_duration_hours', $service->estimated_duration_hours ?? 24) }}" required
-                           class="form-input mt-1.5 font-semibold tabular-nums">
-                    <p class="mt-1 text-[11px] text-slate-500">24 = 1 hari, 48 = 2 hari, 72 = 3 hari.</p>
-                    @error('estimated_duration_hours') <p class="mt-1 text-xs font-medium text-rose-600">{{ $message }}</p> @enderror
-                </div>
+            <div>
+                <label for="price_per_kg" class="form-label">Harga per Kg (Rp)</label>
+                <input id="price_per_kg" name="price_per_kg" type="number" step="100" min="500"
+                       value="{{ old('price_per_kg', isset($service) ? (int) $service->price_per_kg : '') }}" required
+                       placeholder="7000"
+                       class="form-input mt-1.5 font-semibold tabular-nums">
+                @error('price_per_kg') <p class="mt-1 text-xs font-medium text-rose-600">{{ $message }}</p> @enderror
             </div>
 
             <div>

@@ -129,10 +129,6 @@
                                     <span class="mt-2 text-lg font-bold text-sky-700 tabular-nums">
                                         Rp{{ number_format((float) $service->price_per_kg, 0, ',', '.') }}<span class="text-xs font-medium text-slate-400">/kg</span>
                                     </span>
-                                    <span class="mt-1.5 inline-flex items-center gap-1 text-xs text-slate-500">
-                                        <x-icon name="clock" class="w-3.5 h-3.5 text-slate-400" />
-                                        Estimasi {{ $service->formatted_estimated_duration }}
-                                    </span>
                                 </label>
                             @endforeach
                         </div>
@@ -269,10 +265,6 @@
                                 <div class="flex items-center justify-between gap-2">
                                     <dt class="text-slate-500">Berat</dt>
                                     <dd class="font-medium text-slate-900 tabular-nums" id="summary-weight">0 kg</dd>
-                                </div>
-                                <div class="flex items-center justify-between gap-2">
-                                    <dt class="text-slate-500">Estimasi</dt>
-                                    <dd class="font-medium text-slate-900" id="summary-duration">-</dd>
                                 </div>
                                 <div class="flex items-center justify-between border-t border-dashed border-[#dce6ee] pt-3.5">
                                     <dt class="font-bold text-[#0e2631]">Total Tagihan</dt>
@@ -436,7 +428,6 @@
             const summaryService = document.getElementById('summary-service');
             const summaryPrice = document.getElementById('summary-price');
             const summaryWeight = document.getElementById('summary-weight');
-            const summaryDuration = document.getElementById('summary-duration');
             const summaryTotal = document.getElementById('summary-total');
             const summaryPaidNow = document.getElementById('summary-paid-now');
             const summaryRemaining = document.getElementById('summary-remaining');
@@ -462,18 +453,15 @@
                 if (!checked) {
                     summaryService.textContent = '-';
                     summaryPrice.textContent = 'Rp0';
-                    summaryDuration.textContent = '-';
                     summaryWeight.textContent = weight > 0 ? `${weight} kg` : '0 kg';
                     summaryTotal.textContent = 'Rp0';
                 } else {
                     const price = parseFloat(checked.dataset.price) || 0;
-                    const hours = parseInt(checked.dataset.hours, 10) || 0;
                     total = weight * price;
 
                     summaryService.textContent = checked.dataset.name;
                     summaryPrice.textContent = formatRupiah(price);
                     summaryWeight.textContent = weight > 0 ? `${weight} kg` : '0 kg';
-                    summaryDuration.textContent = hours >= 24 && hours % 24 === 0 ? `${hours / 24} hari (${hours} jam)` : `${hours} jam`;
                     summaryTotal.textContent = formatRupiah(total);
                 }
 

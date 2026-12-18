@@ -53,7 +53,7 @@ class ServiceController extends Controller
             data: [
                 'name' => $validated['name'],
                 'price_per_kg' => $validated['price_per_kg'],
-                'estimated_duration_hours' => $validated['estimated_duration_hours'],
+                'estimated_duration_hours' => $validated['estimated_duration_hours'] ?? 24,
                 'description' => $validated['description'] ?? null,
                 'is_active' => $request->boolean('is_active', true),
             ],
@@ -82,7 +82,7 @@ class ServiceController extends Controller
             data: [
                 'name' => $validated['name'],
                 'price_per_kg' => $validated['price_per_kg'],
-                'estimated_duration_hours' => $validated['estimated_duration_hours'],
+                'estimated_duration_hours' => $validated['estimated_duration_hours'] ?? $service->estimated_duration_hours ?? 24,
                 'description' => $validated['description'] ?? null,
                 'is_active' => $request->boolean('is_active'),
             ],
