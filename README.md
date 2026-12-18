@@ -1,4 +1,4 @@
-# Dik-Laundry V2
+# Dik-Laundry 
 
 **Modern Laundry Operations & POS Management System** built with **Laravel 13**, **Blade**, **Tailwind CSS v4**, **Supabase (PostgreSQL)**, and **Vercel**.
 
